@@ -1,0 +1,21 @@
+services:
+  api:
+    build: ./backend
+    ports:
+      - "8300:8300"
+    environment:
+      # Leave empty to use the offline coach template instead of Claude.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      PULSE_MODEL: ${PULSE_MODEL:-claude-sonnet-5-5}
+      PULSE_CORS_ORIGINS: http://localhost:3000
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8300
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
